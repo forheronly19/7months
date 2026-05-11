@@ -1,0 +1,220 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>7 Months — Ours</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+  :root {
+    --deep: #030a14; --mid: #061626; --gold: #c9a84c; --gold2: #e8c97a;
+    --rose: #d4687a; --text: #e8dfc8; --muted: #8ab4cc;
+  }
+  html, body { width: 100%; min-height: 100vh; background: var(--deep); overflow-x: hidden; font-family: 'Cormorant Garamond', serif; color: var(--text); }
+  canvas#ocean { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; }
+  .page { position: relative; z-index: 1; min-height: 100vh; display: flex; flex-direction: column; align-items: center; }
+
+  .hero { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 100vh; padding: 2rem; text-align: center; }
+  .crown { font-family: 'Cinzel', serif; font-size: clamp(10px, 2vw, 14px); letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; opacity: 0; animation: fadeUp 1.2s ease forwards 0.3s; }
+  .hero-title { font-size: clamp(48px, 11vw, 88px); font-weight: 300; font-style: italic; line-height: 1.1; opacity: 0; animation: fadeUp 1.4s ease forwards 0.7s; color: var(--text); }
+  .hero-title em { color: var(--gold2); font-style: normal; }
+
+  .months-badge {
+    margin: 2.5rem 0 1rem;
+    width: 140px; height: 140px; border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.35);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    position: relative; opacity: 0; animation: scaleIn 1s ease forwards 1.2s;
+  }
+  .months-badge::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 1px solid rgba(201,168,76,0.15); }
+  .months-badge::after { content: ''; position: absolute; inset: -16px; border-radius: 50%; border: 1px solid rgba(201,168,76,0.07); }
+  .months-badge .num { font-family: 'Cinzel', serif; font-size: 56px; color: var(--gold2); line-height: 1; }
+  .months-badge .label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.3em; color: var(--gold); }
+
+  .since { font-size: 14px; letter-spacing: 0.25em; color: var(--muted); font-style: italic; opacity: 0; animation: fadeUp 1s ease forwards 1.6s; }
+  .scroll-hint { margin-top: 4rem; opacity: 0; animation: fadeUp 1s ease forwards 2.2s; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .scroll-hint span { font-size: 11px; letter-spacing: 0.3em; color: rgba(138,180,204,0.5); text-transform: uppercase; }
+  .scroll-arrow { width: 1px; height: 40px; background: linear-gradient(to bottom, rgba(201,168,76,0.5), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+
+  .section { width: 100%; max-width: 680px; padding: 5rem 2rem; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .section-title { font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.4em; color: var(--gold); text-transform: uppercase; margin-bottom: 2.5rem; }
+
+  .timeline { width: 100%; }
+  .tl-item { display: flex; align-items: flex-start; gap: 1.5rem; margin-bottom: 2.5rem; opacity: 0; transform: translateY(20px); transition: all 0.7s ease; }
+  .tl-item.visible { opacity: 1; transform: translateY(0); }
+  .tl-dot-wrap { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; border: 1px solid var(--gold); background: transparent; flex-shrink: 0; }
+  .tl-dot.filled { background: var(--gold); }
+  .tl-line { width: 1px; height: 48px; background: linear-gradient(to bottom, rgba(201,168,76,0.3), transparent); }
+  .tl-content { text-align: left; }
+  .tl-month { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: 0.3em; color: var(--gold); margin-bottom: 6px; }
+  .tl-text { font-size: 17px; font-style: italic; color: var(--text); line-height: 1.6; }
+
+  .love-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; width: 100%; }
+  .love-card { border: 1px solid rgba(201,168,76,0.2); padding: 1.5rem 1.25rem; text-align: left; opacity: 0; transform: translateY(16px); transition: all 0.6s ease; }
+  .love-card.visible { opacity: 1; transform: translateY(0); }
+  .love-card .lc-num { font-family: 'Cinzel', serif; font-size: 10px; color: var(--gold); letter-spacing: 0.3em; margin-bottom: 10px; }
+  .love-card .lc-text { font-size: 15px; font-style: italic; color: var(--text); line-height: 1.5; }
+
+  .promise-wrap { border-top: 1px solid rgba(201,168,76,0.2); border-bottom: 1px solid rgba(201,168,76,0.2); padding: 3rem 1.5rem; width: 100%; }
+  .promise-text { font-size: clamp(20px, 4.5vw, 30px); font-style: italic; font-weight: 300; line-height: 1.7; color: var(--text); max-width: 520px; margin: 0 auto; }
+  .promise-text em { color: var(--gold2); font-style: normal; }
+
+  .final { min-height: 60vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 4rem 2rem; text-align: center; }
+  .final-big { font-size: clamp(36px, 9vw, 72px); font-style: italic; font-weight: 300; color: var(--text); line-height: 1.2; max-width: 600px; }
+  .final-big em { color: var(--gold2); }
+  .final-sub { margin-top: 1.5rem; font-size: 14px; letter-spacing: 0.2em; color: var(--muted); font-style: italic; }
+  .final-sig { margin-top: 3rem; font-family: 'Cinzel', serif; font-size: 11px; letter-spacing: 0.35em; color: rgba(201,168,76,0.6); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes scaleIn { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: scale(1); } }
+  @keyframes scrollPulse { 0%, 100% { opacity: 0.4; } 50% { opacity: 1; } }
+</style>
+</head>
+<body>
+<canvas id="ocean"></canvas>
+<div class="page">
+
+  <section class="hero">
+    <p class="crown">7 months together</p>
+    <div class="hero-title">our little<br><em>forever</em></div>
+    <div class="months-badge">
+      <span class="num">7</span>
+      <span class="label">months</span>
+    </div>
+    <p class="since">11 · 10 · 2025</p>
+    <div class="scroll-hint">
+      <span>our story</span>
+      <div class="scroll-arrow"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-title">how we got here</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <p class="tl-month">Month 01 — October</p>
+          <p class="tl-text">The beginning. Two strangers who somehow already felt like home to each other.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <p class="tl-month">Month 02 — November</p>
+          <p class="tl-text">Learning each other. The little habits, the late nights, the way you laugh.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <p class="tl-month">Month 03 — December</p>
+          <p class="tl-text">The distance started to feel lighter. We were finding our rhythm.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <p class="tl-month">Month 04 — January</p>
+          <p class="tl-text">A new year, and I knew exactly who I wanted to spend it thinking about.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <p class="tl-month">Month 05 — February</p>
+          <p class="tl-text">Every day felt like a reason to love you a little more than yesterday.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content">
+          <p class="tl-month">Month 06 — March</p>
+          <p class="tl-text">Half a year. Still choosing you. Still grateful you chose me back.</p>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-wrap"><div class="tl-dot filled"></div></div>
+        <div class="tl-content">
+          <p class="tl-month">Month 07 — Today ✦</p>
+          <p class="tl-text">Seven months. And somehow it still feels like the beginning of something endless.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-title">what I love about you</p>
+    <div class="love-grid">
+      <div class="love-card"><p class="lc-num">01</p><p class="lc-text">The way you are soft and strong at the same time</p></div>
+      <div class="love-card"><p class="lc-num">02</p><p class="lc-text">How much you care about the things you love</p></div>
+      <div class="love-card"><p class="lc-num">03</p><p class="lc-text">That your heart is bigger than any distance between us</p></div>
+      <div class="love-card"><p class="lc-num">04</p><p class="lc-text">The way you make ordinary moments feel like memories</p></div>
+      <div class="love-card"><p class="lc-num">05</p><p class="lc-text">You love the ocean just like I love you — endlessly</p></div>
+      <div class="love-card"><p class="lc-num">06</p><p class="lc-text">That you exist, rasmalai. That I get to call you mine.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <p class="section-title">a promise</p>
+    <div class="promise-wrap">
+      <p class="promise-text">
+        The months will keep piling up. The distance will keep testing us.
+        But I will keep choosing you on every single one of those days —
+        the easy ones <em>and</em> the hard ones.
+        Seven months is not the milestone.
+        <em>You</em> are.
+      </p>
+    </div>
+  </section>
+
+  <section class="final">
+    <p class="final-big">Happy <em>7 months</em>,<br>my love.</p>
+    <p class="final-sub">I LOVE YOU FOREVER AND EVER AND EVER.</p>
+    <p class="final-sig">yours &nbsp;✦&nbsp; always</p>
+  </section>
+
+</div>
+<script>
+const canvas = document.getElementById('ocean');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+class Particle {
+  constructor() { this.reset(); }
+  reset() { this.x = Math.random()*W; this.y = Math.random()*H; this.r = Math.random()*1.2+0.3; this.a = Math.random()*0.6+0.1; this.speed = Math.random()*0.15+0.05; this.drift = (Math.random()-0.5)*0.2; this.life = 0; this.maxLife = Math.random()*300+200; }
+  update() { this.life++; this.y -= this.speed; this.x += this.drift; if (this.life > this.maxLife || this.y < 0) this.reset(); }
+  draw() { const fade = this.life < 60 ? this.life/60 : this.life > this.maxLife-60 ? (this.maxLife-this.life)/60 : 1; ctx.beginPath(); ctx.arc(this.x, this.y, this.r, 0, Math.PI*2); ctx.fillStyle = `rgba(138,200,230,${this.a*fade})`; ctx.fill(); }
+}
+for (let i = 0; i < 120; i++) { const p = new Particle(); p.life = Math.floor(Math.random()*p.maxLife); particles.push(p); }
+let t = 0;
+function draw() {
+  ctx.clearRect(0,0,W,H);
+  const bg = ctx.createLinearGradient(0,0,0,H);
+  bg.addColorStop(0,'#020810'); bg.addColorStop(0.5,'#030d1f'); bg.addColorStop(1,'#040e1a');
+  ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+  const glow = ctx.createRadialGradient(W*0.5,H*0.45,0,W*0.5,H*0.45,W*0.55);
+  glow.addColorStop(0,'rgba(12,45,80,0.18)'); glow.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0,0,W,H);
+  [[H*0.012,0.008,0.35,H*0.65,0.06],[H*0.018,0.006,0.22,H*0.72,0.05],[H*0.022,0.004,0.15,H*0.82,0.04]].forEach(([amp,freq,speed,yBase,alpha]) => {
+    ctx.beginPath(); ctx.moveTo(0,H);
+    for (let x=0;x<=W;x+=4) { const y=yBase+Math.sin(x*freq+t*speed)*amp+Math.sin(x*freq*0.5+t*speed*0.7)*amp*0.5; x===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+    ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+    ctx.fillStyle=`rgba(10,60,110,${alpha})`; ctx.fill();
+  });
+  ctx.beginPath();
+  for (let x=0;x<=W;x+=4) { const y=H*0.82+Math.sin(x*0.004+t*0.15)*H*0.022; x===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }
+  ctx.strokeStyle=`rgba(64,190,200,${0.06+Math.sin(t*0.03)*0.02})`; ctx.lineWidth=1.5; ctx.stroke();
+  particles.forEach(p=>{p.update();p.draw();}); t+=0.4; requestAnimationFrame(draw);
+}
+draw();
+const observer = new IntersectionObserver(entries => { entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }); }, { threshold: 0.15 });
+document.querySelectorAll('.tl-item, .love-card').forEach(el => observer.observe(el));
+document.querySelectorAll('.love-card').forEach((c,i) => c.style.transitionDelay = `${i*0.08}s`);
+document.querySelectorAll('.tl-item').forEach((c,i) => c.style.transitionDelay = `${i*0.06}s`);
+</script>
+</body>
+</html>
